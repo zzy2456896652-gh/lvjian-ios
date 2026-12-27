@@ -1,0 +1,9 @@
+# Xcode 本机状态
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+.DS_Store
+
+# 真实百度网盘凭证不提交到仓库；云端构建时由 GitHub Secrets 注入
+Lvjian.swiftpm/Resources/Secrets.plist

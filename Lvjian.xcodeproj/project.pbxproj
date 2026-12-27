@@ -1,0 +1,462 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		BB0000000000000000000001 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000001 /* AppModel.swift */; };
+		BB0000000000000000000002 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000002 /* Models.swift */; };
+		BB0000000000000000000003 /* PlanData.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000003 /* PlanData.swift */; };
+		BB0000000000000000000004 /* Scoring.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000004 /* Scoring.swift */; };
+		BB0000000000000000000005 /* Calendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000005 /* Calendar.swift */; };
+		BB0000000000000000000006 /* ReviewScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000006 /* ReviewScheduler.swift */; };
+		BB0000000000000000000007 /* Mastery.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000007 /* Mastery.swift */; };
+		BB0000000000000000000008 /* SyncModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000008 /* SyncModels.swift */; };
+		BB0000000000000000000009 /* SyncMerge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000009 /* SyncMerge.swift */; };
+		BB000000000000000000000A /* SeedValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000000A /* SeedValidator.swift */; };
+		BB000000000000000000000B /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000000B /* Settings.swift */; };
+		BB000000000000000000000C /* Persistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000000C /* Persistence.swift */; };
+		BB000000000000000000000D /* ContentLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000000D /* ContentLoader.swift */; };
+		BB000000000000000000000E /* BaiduNetdiskClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000000E /* BaiduNetdiskClient.swift */; };
+		BB000000000000000000000F /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000000F /* Theme.swift */; };
+		BB0000000000000000000010 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000010 /* Components.swift */; };
+		BB0000000000000000000011 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000011 /* RootView.swift */; };
+		BB0000000000000000000012 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000012 /* HomeView.swift */; };
+		BB0000000000000000000013 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000013 /* TodayView.swift */; };
+		BB0000000000000000000014 /* StudyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000014 /* StudyView.swift */; };
+		BB0000000000000000000015 /* FrameworkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000015 /* FrameworkView.swift */; };
+		BB0000000000000000000016 /* MistakesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000016 /* MistakesView.swift */; };
+		BB0000000000000000000017 /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000017 /* StatsView.swift */; };
+		BB0000000000000000000018 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000018 /* SettingsView.swift */; };
+		BB0000000000000000000019 /* SyncView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000019 /* SyncView.swift */; };
+		BB000000000000000000001A /* MenuSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001A /* MenuSheetView.swift */; };
+		BB000000000000000000001B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001B /* Assets.xcassets */; };
+		BB000000000000000000001C /* cards_v1.json in Resources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001C /* cards_v1.json */; };
+		BB000000000000000000001D /* framework_v1.json in Resources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001D /* framework_v1.json */; };
+		BB000000000000000000001E /* Secrets.plist in Resources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001E /* Secrets.plist */; };
+		BB000000000000000000001F /* ResourceBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001F /* ResourceBundle.swift */; };
+		BB0000000000000000000020 /* AdaptivePlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000020 /* AdaptivePlan.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		AA0000000000000000000384 /* Lvjian.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Lvjian.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000000000000000000001 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		AA0000000000000000000002 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		AA0000000000000000000003 /* PlanData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanData.swift; sourceTree = "<group>"; };
+		AA0000000000000000000004 /* Scoring.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scoring.swift; sourceTree = "<group>"; };
+		AA0000000000000000000005 /* Calendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Calendar.swift; sourceTree = "<group>"; };
+		AA0000000000000000000006 /* ReviewScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewScheduler.swift; sourceTree = "<group>"; };
+		AA0000000000000000000007 /* Mastery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mastery.swift; sourceTree = "<group>"; };
+		AA0000000000000000000008 /* SyncModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncModels.swift; sourceTree = "<group>"; };
+		AA0000000000000000000009 /* SyncMerge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncMerge.swift; sourceTree = "<group>"; };
+		AA000000000000000000000A /* SeedValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeedValidator.swift; sourceTree = "<group>"; };
+		AA000000000000000000000B /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
+		AA000000000000000000000C /* Persistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Persistence.swift; sourceTree = "<group>"; };
+		AA000000000000000000000D /* ContentLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentLoader.swift; sourceTree = "<group>"; };
+		AA000000000000000000000E /* BaiduNetdiskClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BaiduNetdiskClient.swift; sourceTree = "<group>"; };
+		AA000000000000000000000F /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		AA0000000000000000000010 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		AA0000000000000000000011 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000012 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000013 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000014 /* StudyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000015 /* FrameworkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameworkView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000016 /* MistakesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MistakesView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000017 /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000018 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000019 /* SyncView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncView.swift; sourceTree = "<group>"; };
+		AA000000000000000000001A /* MenuSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuSheetView.swift; sourceTree = "<group>"; };
+		AA000000000000000000001B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		AA000000000000000000001C /* cards_v1.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = cards_v1.json; sourceTree = "<group>"; };
+		AA000000000000000000001D /* framework_v1.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = framework_v1.json; sourceTree = "<group>"; };
+		AA000000000000000000001E /* Secrets.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Secrets.plist; sourceTree = "<group>"; };
+		AA000000000000000000001F /* ResourceBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResourceBundle.swift; sourceTree = "<group>"; };
+		AA0000000000000000000020 /* AdaptivePlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptivePlan.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		DD0000000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		CC0000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				CC0000000000000000000003 /* Lvjian */,
+				CC0000000000000000000002 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		CC0000000000000000000002 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000384 /* Lvjian.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		CC0000000000000000000003 /* Lvjian */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000001 /* AppModel.swift */,
+				CC0000000000000000000004 /* Domain */,
+				CC0000000000000000000005 /* Data */,
+				CC0000000000000000000006 /* Sync */,
+				CC0000000000000000000007 /* UI */,
+				CC0000000000000000000008 /* Resources */,
+			);
+			path = "Lvjian.swiftpm";
+			name = Lvjian;
+			sourceTree = "<group>";
+		};
+		CC0000000000000000000004 /* Domain */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000002 /* Models.swift */,
+				AA0000000000000000000003 /* PlanData.swift */,
+				AA0000000000000000000004 /* Scoring.swift */,
+				AA0000000000000000000005 /* Calendar.swift */,
+				AA0000000000000000000006 /* ReviewScheduler.swift */,
+				AA0000000000000000000007 /* Mastery.swift */,
+				AA0000000000000000000008 /* SyncModels.swift */,
+				AA0000000000000000000009 /* SyncMerge.swift */,
+				AA000000000000000000000A /* SeedValidator.swift */,
+				AA0000000000000000000020 /* AdaptivePlan.swift */,
+			);
+			path = Domain;
+			sourceTree = "<group>";
+		};
+		CC0000000000000000000005 /* Data */ = {
+			isa = PBXGroup;
+			children = (
+				AA000000000000000000000B /* Settings.swift */,
+				AA000000000000000000000C /* Persistence.swift */,
+				AA000000000000000000000D /* ContentLoader.swift */,
+				AA000000000000000000001F /* ResourceBundle.swift */,
+			);
+			path = Data;
+			sourceTree = "<group>";
+		};
+		CC0000000000000000000006 /* Sync */ = {
+			isa = PBXGroup;
+			children = (
+				AA000000000000000000000E /* BaiduNetdiskClient.swift */,
+			);
+			path = Sync;
+			sourceTree = "<group>";
+		};
+		CC0000000000000000000007 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				AA000000000000000000000F /* Theme.swift */,
+				AA0000000000000000000010 /* Components.swift */,
+				AA0000000000000000000011 /* RootView.swift */,
+				AA0000000000000000000012 /* HomeView.swift */,
+				AA0000000000000000000013 /* TodayView.swift */,
+				AA0000000000000000000014 /* StudyView.swift */,
+				AA0000000000000000000015 /* FrameworkView.swift */,
+				AA0000000000000000000016 /* MistakesView.swift */,
+				AA0000000000000000000017 /* StatsView.swift */,
+				AA0000000000000000000018 /* SettingsView.swift */,
+				AA0000000000000000000019 /* SyncView.swift */,
+				AA000000000000000000001A /* MenuSheetView.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		CC0000000000000000000008 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				AA000000000000000000001B /* Assets.xcassets */,
+				AA000000000000000000001C /* cards_v1.json */,
+				AA000000000000000000001D /* framework_v1.json */,
+				AA000000000000000000001E /* Secrets.plist */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		EE0000000000000000000001 /* Lvjian */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AB0000000000000000000002 /* Build configuration list for PBXNativeTarget "Lvjian" */;
+			buildPhases = (
+				DD0000000000000000000001 /* Sources */,
+				DD0000000000000000000002 /* Frameworks */,
+				DD0000000000000000000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Lvjian;
+			productName = Lvjian;
+			productReference = AA0000000000000000000384 /* Lvjian.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		FF0000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					EE0000000000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = AB0000000000000000000001 /* Build configuration list for PBXProject "Lvjian" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = CC0000000000000000000001;
+			productRefGroup = CC0000000000000000000002 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				EE0000000000000000000001 /* Lvjian */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		DD0000000000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB000000000000000000001B /* Assets.xcassets in Resources */,
+				BB000000000000000000001C /* cards_v1.json in Resources */,
+				BB000000000000000000001D /* framework_v1.json in Resources */,
+				BB000000000000000000001E /* Secrets.plist in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		DD0000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB0000000000000000000001 /* AppModel.swift in Sources */,
+				BB0000000000000000000002 /* Models.swift in Sources */,
+				BB0000000000000000000003 /* PlanData.swift in Sources */,
+				BB0000000000000000000004 /* Scoring.swift in Sources */,
+				BB0000000000000000000005 /* Calendar.swift in Sources */,
+				BB0000000000000000000006 /* ReviewScheduler.swift in Sources */,
+				BB0000000000000000000007 /* Mastery.swift in Sources */,
+				BB0000000000000000000008 /* SyncModels.swift in Sources */,
+				BB0000000000000000000009 /* SyncMerge.swift in Sources */,
+				BB000000000000000000000A /* SeedValidator.swift in Sources */,
+				BB000000000000000000000B /* Settings.swift in Sources */,
+				BB000000000000000000000C /* Persistence.swift in Sources */,
+				BB000000000000000000000D /* ContentLoader.swift in Sources */,
+				BB000000000000000000001F /* ResourceBundle.swift in Sources */,
+				BB0000000000000000000020 /* AdaptivePlan.swift in Sources */,
+				BB000000000000000000000E /* BaiduNetdiskClient.swift in Sources */,
+				BB000000000000000000000F /* Theme.swift in Sources */,
+				BB0000000000000000000010 /* Components.swift in Sources */,
+				BB0000000000000000000011 /* RootView.swift in Sources */,
+				BB0000000000000000000012 /* HomeView.swift in Sources */,
+				BB0000000000000000000013 /* TodayView.swift in Sources */,
+				BB0000000000000000000014 /* StudyView.swift in Sources */,
+				BB0000000000000000000015 /* FrameworkView.swift in Sources */,
+				BB0000000000000000000016 /* MistakesView.swift in Sources */,
+				BB0000000000000000000017 /* StatsView.swift in Sources */,
+				BB0000000000000000000018 /* SettingsView.swift in Sources */,
+				BB0000000000000000000019 /* SyncView.swift in Sources */,
+				BB000000000000000000001A /* MenuSheetView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		AC0000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		AC0000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		AC0000000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 5;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "律笺";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lvjian.fabei.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AC0000000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 5;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "律笺";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lvjian.fabei.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		AB0000000000000000000001 /* Build configuration list for PBXProject "Lvjian" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AC0000000000000000000001 /* Debug */,
+				AC0000000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AB0000000000000000000002 /* Build configuration list for PBXNativeTarget "Lvjian" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AC0000000000000000000003 /* Debug */,
+				AC0000000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = FF0000000000000000000001 /* Project object */;
+}

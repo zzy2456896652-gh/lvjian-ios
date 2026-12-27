@@ -1,0 +1,88 @@
+name: build-unsigned-ipa
+
+# 在 GitHub 的免费 macOS 云端机器上编译「律笺」，产出未签名 IPA。
+# 用法：把本仓库推送到 GitHub → Actions 页 → build-unsigned-ipa → Run workflow
+# 跑完后在该次运行页底部 Artifacts 下载 Lvjian-unsigned-ipa.zip，解压得到 .ipa，
+# 再用 Windows 上的 Sideloadly + 自己的 Apple ID 安装到 iPad。
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Xcode version
+        run: xcodebuild -version
+
+      # 真实的百度网盘凭证不放在仓库里，构建时从仓库 Secrets 注入。
+      # 未配置 Secrets 时写入空模板，App 离线功能不受影响，仅同步不可用。
+      - name: Write Secrets.plist
+        env:
+          BAIDU_APP_ID: ${{ secrets.BAIDU_APP_ID }}
+          BAIDU_APP_KEY: ${{ secrets.BAIDU_APP_KEY }}
+          BAIDU_SECRET_KEY: ${{ secrets.BAIDU_SECRET_KEY }}
+        run: |
+          mkdir -p Lvjian.swiftpm/Resources
+          cat > Lvjian.swiftpm/Resources/Secrets.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+              <key>BAIDU_APP_ID</key>
+              <string>${BAIDU_APP_ID}</string>
+              <key>BAIDU_APP_KEY</key>
+              <string>${BAIDU_APP_KEY}</string>
+              <key>BAIDU_SECRET_KEY</key>
+              <string>${BAIDU_SECRET_KEY}</string>
+          </dict>
+          </plist>
+          PLIST
+          plutil -lint Lvjian.swiftpm/Resources/Secrets.plist
+
+      - name: Build (no codesign)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Lvjian.xcodeproj \
+            -scheme Lvjian \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee build.log
+
+      - name: Package IPA
+        if: success()
+        run: |
+          APP="build/Build/Products/Release-iphoneos/Lvjian.app"
+          ls -la "$APP"
+          rm -rf Payload && mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry Lvjian-unsigned.ipa Payload
+          ls -la Lvjian-unsigned.ipa
+
+      - name: Upload artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lvjian-unsigned-ipa
+          path: Lvjian-unsigned.ipa
+          if-no-files-found: error
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: warn
