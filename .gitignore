@@ -7,3 +7,6 @@ build/
 
 # 真实百度网盘凭证不提交到仓库；云端构建时由 GitHub Secrets 注入
 Lvjian.swiftpm/Resources/Secrets.plist
+
+# 云端构建下载产物
+dist/
