@@ -34,6 +34,7 @@ final class Settings {
         static let baiduExpiresAt = "baiduExpiresAt"
         static let baiduUserName = "baiduUserName"
         static let baiduLastSync = "baiduLastSync"
+        static let baiduAutoSync = "baiduAutoSync"
     }
 
     /// 首次安装默认白天；手动切换后锁定并持久化。
@@ -89,6 +90,15 @@ final class Settings {
 
     func setBaiduLastSync(_ ms: Int) {
         d.set(ms, forKey: Keys.baiduLastSync)
+    }
+
+    /// 自动同步（默认开启）：打开 App 自动拉取、学习后自动上传。
+    var baiduAutoSync: Bool {
+        get {
+            if d.object(forKey: Keys.baiduAutoSync) == nil { return true }
+            return d.bool(forKey: Keys.baiduAutoSync)
+        }
+        set { d.set(newValue, forKey: Keys.baiduAutoSync) }
     }
 
     func clearBaiduAuth() {

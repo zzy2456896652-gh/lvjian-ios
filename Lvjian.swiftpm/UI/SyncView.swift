@@ -58,14 +58,15 @@ struct SyncView: View {
                         .font(LvFont.serif(13.5, .bold))
                         .foregroundColor(c.inkStrong)
                     Spacer().frame(height: 7)
-                    RuleLine(title: "同步内容", text: "复习记录（掌握度、稳定期、难度）、每日学习时长与张数、打卡、28 天计划。")
-                    RuleLine(title: "合并规则", text: "同一张卡以较晚的复习为准；各设备每日时长分别累加，不重复计分钟；打卡取并集；计划以最近修改为准。")
+                    RuleLine(title: "同步内容", text: "复习记录（掌握度、稳定期、难度）、每日学习时长与张数、打卡、28 天计划与自适应步骤进度。")
+                    RuleLine(title: "合并规则", text: "同一张卡以较晚的复习为准；各设备每日时长分别累加，不重复计分钟；打卡取并集；计划与步骤以最近修改为准并合并。")
+                    RuleLine(title: "自动同步", text: "开启后：打开或回到律笺自动拉取云端进度；每次学习、打卡、改计划或标熟后约 15 秒自动上传；退到后台前再补推一次。关闭后仅点「立即同步」时联网。")
                     RuleLine(title: "存放位置", text: "百度网盘 · 我的应用数据 / 律笺 / lvjian / sync.json")
-                    RuleLine(title: "隐私", text: "仅点击「连接百度网盘」或「立即同步」时联网；授权凭证只保存在本机应用私有目录，不写入日志。")
+                    RuleLine(title: "隐私", text: "同步只访问你自己的百度网盘与百度授权接口；授权凭证只保存在本机应用私有目录，不写入日志。")
                 }
 
                 Spacer().frame(height: 16)
-                Text("换设备时：旧设备先同步一次 → 新设备安装律笺并连接同一百度账号 → 点「立即同步」即可接着背。")
+                Text("换设备时：旧设备打开一次律笺（自动上传）→ 新设备安装律笺并连接同一百度账号 → 回到律笺就会自动拉取。")
                     .font(LvFont.sans(10))
                     .foregroundColor(c.muted)
                     .lineSpacing(5)
@@ -195,7 +196,27 @@ struct SyncView: View {
                 enabled: !sync.busy,
                 action: { model.syncNow() }
             )
-            Spacer().frame(height: 8)
+            Spacer().frame(height: 12)
+            HStack(alignment: .center, spacing: 10) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("自动同步")
+                        .font(LvFont.sans(12.5, .bold))
+                        .foregroundColor(c.ink)
+                    Text("打开 App 自动拉取，学习后自动上传（约 15 秒）")
+                        .font(LvFont.sans(10))
+                        .foregroundColor(c.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Toggle("", isOn: Binding(
+                    get: { model.autoSync },
+                    set: { model.setAutoSync($0) }
+                ))
+                .labelsHidden()
+                .tint(c.primary)
+                .accessibilityLabel("自动同步")
+            }
+            Spacer().frame(height: 12)
             GhostButton(
                 text: "解除绑定（不影响本机进度）",
                 height: 40, corner: 10, fontSize: 11.5,

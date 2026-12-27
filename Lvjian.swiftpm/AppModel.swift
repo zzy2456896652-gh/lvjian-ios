@@ -1,6 +1,7 @@
 import Combine
 import Foundation
 import SwiftUI
+import UIKit
 
 enum Screen: Equatable {
     case home, today, framework, mistakes, stats, settings, sync, study
@@ -141,6 +142,8 @@ final class AppModel: ObservableObject {
     @Published var derived: Derived?
     @Published var session: StudySession?
     @Published var syncUi = SyncUiState()
+    /// 自动同步开关（连接百度网盘后生效）：打开 App 自动拉取，学习后自动上传。
+    @Published var autoSync = true
     @Published var toast: ToastItem?
 
     // ---------- 本地存储（内部可见，供同步扩展读写） ----------
@@ -162,6 +165,10 @@ final class AppModel: ObservableObject {
     // ---------- 私有运行时 ----------
     private var toastSeq = 0
     private var authTask: Task<Void, Never>?
+    /// 自动同步的防抖任务 / 最近一次自动尝试时间 / 是否有尚未上传的本地改动
+    private var autoSyncTask: Task<Void, Never>?
+    private var lastAutoSyncAtMs: Int = 0
+    private var pendingPush = false
 
     // 卡片计时（进入可见状态开始、评分结束、退后台/离屏暂停）
     private var cardShownAt: Int = 0
@@ -210,6 +217,7 @@ final class AppModel: ObservableObject {
         syncUi.authorized = s.authorized
         syncUi.userName = s.userName
         syncUi.lastSyncMs = s.lastSyncMs
+        autoSync = settings.baiduAutoSync
 
         // 自适应计划初始化：新装从第 1 步开始；从旧版升级时按实际已学覆盖找到最早的未学范围
         let now = DateUtil.nowMs()
@@ -237,6 +245,8 @@ final class AppModel: ObservableObject {
         save()
         rebuildDerived()
         loading = false
+        // 启动时自动拉取一次云端进度（已连接且开启自动同步）
+        if syncUi.authorized && autoSync { scheduleAutoSync(immediate: true) }
     }
 
     func retry() { start() }
@@ -468,6 +478,7 @@ final class AppModel: ObservableObject {
         }
         save()
         rebuildDerived()
+        scheduleAutoSync()
         showToast("签到成功 · 已连续 \(newStreak) 天")
     }
 
@@ -478,6 +489,7 @@ final class AppModel: ObservableObject {
         advanceSteps(now)
         save()
         rebuildDerived()
+        scheduleAutoSync()
         showToast("28 天计划已从今天开始")
     }
 
@@ -489,6 +501,7 @@ final class AppModel: ObservableObject {
         plan = cur
         save()
         rebuildDerived()
+        scheduleAutoSync()
         showToast("计划已顺延 1 天")
     }
 
@@ -554,14 +567,15 @@ final class AppModel: ObservableObject {
         return max(end - cardShownAt - pausedAccum, 0)
     }
 
-    /// App 退后台 / 锁屏：暂停本卡计时。
+    /// App 退后台 / 锁屏：暂停本卡计时；还有没上传的改动就尽快推一次。
     func onAppBackground() {
         if let s = session, !s.done, cardShownAt != 0, pausedAt == nil {
             pausedAt = DateUtil.nowMs()
         }
+        pushOnBackground()
     }
 
-    /// 回前台：继续计时并刷新本地日期 / 小时。
+    /// 回前台：继续计时并刷新本地日期 / 小时；并自动拉取一次云端进度。
     func onAppForeground() {
         refreshClock()
         if let p = pausedAt {
@@ -569,6 +583,7 @@ final class AppModel: ObservableObject {
             pausedAt = nil
         }
         if screen != .study { stopCardTimer() }
+        scheduleAutoSync(immediate: true)
     }
 
     func startOrResumeStudy() {
@@ -654,6 +669,7 @@ final class AppModel: ObservableObject {
         advanceSteps(nowMs)
         save()
         rebuildDerived()
+        scheduleAutoSync()
     }
 
     func restartDeck() {
@@ -677,6 +693,7 @@ final class AppModel: ObservableObject {
         advanceSteps(now)
         save()
         rebuildDerived()
+        scheduleAutoSync()
         showToast("已记住「\(cue)」 · 掌握度 \(FmtSigned.delta(after - before))")
     }
 
@@ -727,6 +744,7 @@ final class AppModel: ObservableObject {
                         self.syncUi.message = "已连接百度网盘：\(name)"
                         self.syncUi.messageIsError = false
                         self.showToast("已连接百度网盘")
+                        self.scheduleAutoSync(immediate: true)
                         return
                     case .failed(let m):
                         self.syncUi.authFlow = nil
@@ -769,7 +787,7 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// 立即同步：拉取云端 → 合并 → 写回本机 → 上传合并结果。
+    /// 立即同步（手动点击按钮）：拉取云端 → 合并 → 写回本机 → 上传合并结果。
     func syncNow() {
         let s = syncUi
         if s.busy || s.authFlow != nil { return }
@@ -777,33 +795,105 @@ final class AppModel: ObservableObject {
             showToast("请先连接百度网盘")
             return
         }
-        syncUi.busy = true
-        syncUi.message = "正在同步…"
-        syncUi.messageIsError = false
+        Task { [weak self] in
+            await self?.runSync(manual: true)
+        }
+    }
+
+    // ---------- 自动同步 ----------
+    // 打开 App / 回前台：自动拉取一次（拿到另一台设备的进度）；
+    // 学习、打卡、计划有变化：安静 15 秒后自动上传；
+    // 退到后台：若还有没上传的改动，立即再推一次（系统只给几秒，尽力而为）。
+
+    private static let autoSyncDebounceMs = 15_000
+
+    /// 切换自动同步开关。
+    func setAutoSync(_ value: Bool) {
+        settings.baiduAutoSync = value
+        autoSync = value
+        if value {
+            scheduleAutoSync(immediate: true)
+        } else {
+            autoSyncTask?.cancel()
+            autoSyncTask = nil
+            pendingPush = false
+        }
+    }
+
+    /// 本地有新进度（或回前台）时调用；仅当已连接百度且开启自动同步才发请求。
+    /// 防抖只取消「还在等待」的任务，已经开始发送的同步不会被中途打断。
+    func scheduleAutoSync(immediate: Bool = false) {
+        guard autoSync, syncUi.authorized else { return }
+        if !immediate { pendingPush = true }
+        autoSyncTask?.cancel()
+        autoSyncTask = nil
+        if immediate {
+            Task { [weak self] in
+                await self?.runSync(manual: false)
+            }
+            return
+        }
+        autoSyncTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(Self.autoSyncDebounceMs) * 1_000_000)
+            if Task.isCancelled { return }
+            guard let self = self else { return }
+            await self.runSync(manual: false)
+        }
+    }
+
+    /// 退到后台：把还没上传的改动尽快推一次。
+    private func pushOnBackground() {
+        guard autoSync, syncUi.authorized, pendingPush, !syncUi.busy, syncUi.authFlow == nil else { return }
+        autoSyncTask?.cancel()
+        autoSyncTask = nil
         Task { [weak self] in
             guard let self = self else { return }
-            do {
-                let out = try await self.performSync()
-                self.syncUi.busy = false
-                self.syncUi.lastSyncMs = DateUtil.nowMs()
-                self.syncUi.message = "同步完成 · \(out.cards) 张复习记录 · \(out.days) 天学习记录 · \(out.devices) 台设备"
-                self.syncUi.messageIsError = false
-                self.showToast("同步完成")
-            } catch is CancellationError {
-                self.syncUi.busy = false
-            } catch is BaiduAuthExpiredError {
-                self.settings.clearBaiduAuth()
-                self.syncUi.authorized = false
-                self.syncUi.userName = ""
-                self.syncUi.lastSyncMs = 0
-                self.syncUi.busy = false
-                self.syncUi.message = "百度网盘授权已过期，请重新连接"
-                self.syncUi.messageIsError = true
-            } catch {
-                self.syncUi.busy = false
-                self.syncUi.message = error.localizedDescription
-                self.syncUi.messageIsError = true
-            }
+            await self.runSync(manual: false)
+        }
+    }
+
+    /// 真正执行一次同步。manual = true 更新提示并弹 Toast；自动同步静默进行，只更新「上次同步」和消息条。
+    private func runSync(manual: Bool) async {
+        guard !syncUi.busy, syncUi.authFlow == nil, syncUi.authorized else { return }
+        let now = DateUtil.nowMs()
+        if !manual && now - lastAutoSyncAtMs < 5_000 { return }
+        lastAutoSyncAtMs = now
+        syncUi.busy = true
+        if manual {
+            syncUi.message = "正在同步…"
+            syncUi.messageIsError = false
+        }
+        var bgTask: UIBackgroundTaskIdentifier = .invalid
+        if !manual && UIApplication.shared.applicationState != .active {
+            bgTask = UIApplication.shared.beginBackgroundTask(withName: "lvjian-auto-sync") {}
+        }
+        defer {
+            if bgTask != .invalid { UIApplication.shared.endBackgroundTask(bgTask) }
+        }
+        do {
+            let out = try await performSync()
+            syncUi.busy = false
+            syncUi.lastSyncMs = DateUtil.nowMs()
+            pendingPush = false
+            syncUi.message = manual
+                ? "同步完成 · \(out.cards) 张复习记录 · \(out.days) 天学习记录 · \(out.devices) 台设备"
+                : "已自动同步 · \(out.cards) 张复习记录 · \(out.days) 天学习记录 · \(out.devices) 台设备"
+            syncUi.messageIsError = false
+            if manual { showToast("同步完成") }
+        } catch is CancellationError {
+            syncUi.busy = false
+        } catch is BaiduAuthExpiredError {
+            settings.clearBaiduAuth()
+            syncUi.authorized = false
+            syncUi.userName = ""
+            syncUi.lastSyncMs = 0
+            syncUi.busy = false
+            syncUi.message = "百度网盘授权已过期，请重新连接"
+            syncUi.messageIsError = true
+        } catch {
+            syncUi.busy = false
+            syncUi.message = manual ? error.localizedDescription : "自动同步失败：\(error.localizedDescription)"
+            syncUi.messageIsError = true
         }
     }
 
@@ -986,6 +1076,9 @@ final class AppModel: ObservableObject {
     /// 解除绑定：清除本机保存的百度授权与上次同步时间；本机进度不受影响。
     func unbindBaidu() {
         cancelBaiduAuth(silent: true)
+        autoSyncTask?.cancel()
+        autoSyncTask = nil
+        pendingPush = false
         settings.clearBaiduAuth()
         syncUi.authorized = false
         syncUi.userName = ""
