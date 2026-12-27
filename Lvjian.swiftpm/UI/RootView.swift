@@ -56,21 +56,12 @@ struct RootView: View {
             StudyView(derived: derived)
                 .frame(maxWidth: hSize == .regular ? 680 : .infinity)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else if hSize == .regular {
-            HStack(spacing: 0) {
-                SidebarView(derived: derived)
-                    .frame(width: 216)
-                Rectangle()
-                    .fill(c.line)
-                    .frame(width: 1)
-                    .ignoresSafeArea()
-                screenContent(derived, regular: true)
-                    .frame(maxWidth: 900)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-            .background(c.bg.ignoresSafeArea())
         } else {
-            screenContent(derived, regular: false)
+            // 首页直接就是背诵主界面；其他功能统一收进「更多」。iPad 不再常驻侧边栏。
+            screenContent(derived, regular: hSize == .regular)
+                .frame(maxWidth: hSize == .regular ? (model.screen == .home ? 560 : 640) : .infinity)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(c.bg.ignoresSafeArea())
         }
     }
 

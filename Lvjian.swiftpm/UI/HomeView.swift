@@ -33,32 +33,13 @@ struct HomeView: View {
                         }
                         .padding(.horizontal, 20)
 
-                        Spacer().frame(height: 9)
-                        Button(action: { model.go(.mistakes) }) {
-                            HStack(spacing: 0) {
-                                Text("抽背错点").font(LvFont.sans(11.5)).kerning(0.7).foregroundColor(c.secondaryBtnInk)
-                                Spacer().frame(width: 12)
-                                Text("\(derived.mistakes.count)").font(LvFont.sans(14, .bold)).foregroundColor(c.secondaryBtnNum)
-                                Spacer().frame(width: 4)
-                                Text("条").font(LvFont.sans(11)).kerning(0.4).foregroundColor(c.secondaryBtnInk)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 42)
-                            .background(c.secondaryBtnBg)
-                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(c.secondaryBtnBorder, lineWidth: 1))
-                            .contentShape(Rectangle())
+                        Spacer().frame(height: 14)
+                        HStack(spacing: 10) {
+                            HomeStatPill(symbol: "timer", value: Fmt.dur(derived.todayMs), label: "今日")
+                            HomeStatPill(symbol: "hourglass", value: Fmt.durShort(derived.totalMs), label: "累计")
+                            HomeStatPill(symbol: "flame.fill", value: "\(derived.streak) 天", label: "连诵")
                         }
-                        .buttonStyle(.plain)
                         .padding(.horizontal, 20)
-
-                        Spacer().frame(height: 12)
-                        Text("今日已学 \(Fmt.dur(derived.todayMs))　·　累计 \(Fmt.durShort(derived.totalMs))　·　连诵 \(derived.streak) 天")
-                            .font(LvFont.sans(9.5))
-                            .kerning(0.3)
-                            .foregroundColor(c.homeStat)
-                            .lineLimit(1)
-                            .padding(.horizontal, 12)
                         Spacer().frame(height: 10)
                     }
                 }
@@ -134,7 +115,6 @@ private struct HomeHeader: View {
     let derived: Derived
 
     var body: some View {
-        let signed = derived.checkedInToday
         HStack {
             HStack(spacing: 9) {
                 Text("律")
@@ -170,25 +150,24 @@ private struct HomeHeader: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(c.isNight ? "切换到白天模式" : "切换到夜间模式")
 
-                Button(action: { model.checkIn() }) {
+                // 统一入口：今日计划 / 知识框架 / 错点本 / 统计 / 同步 / 设置 全收在这里
+                Button(action: { model.openMenu() }) {
                     HStack(spacing: 5) {
-                        Image(systemName: signed ? "checkmark" : "calendar")
+                        Image(systemName: "square.grid.2x2.fill")
                             .font(.system(size: 11, weight: .bold))
-                        Text(signed ? "已签 · \(derived.streak) 天" : "连诵 \(derived.streak) 天")
-                            .font(LvFont.sans(10.5))
-                            .kerning(0.3)
-                            .lineLimit(1)
+                        Text("更多")
+                            .font(LvFont.sans(11, .bold))
+                            .kerning(0.6)
                     }
-                    .foregroundColor(signed ? c.signinChipOnInk : c.signinChipInk)
-                    .padding(.horizontal, 11)
-                    .padding(.vertical, 7)
-                    .background(signed ? c.signinChipOnBg : c.signinChipBg)
+                    .foregroundColor(c.themeToggleInk)
+                    .padding(.horizontal, 12)
+                    .frame(height: 36)
+                    .background(c.themeToggleBg)
                     .clipShape(Capsule())
-                    .overlay(Capsule().strokeBorder(signed ? c.signinChipOnBorder : c.signinChipBorder, lineWidth: 1))
+                    .overlay(Capsule().strokeBorder(c.themeToggleBorder, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
-                .disabled(signed)
-                .accessibilityLabel("签到状态")
+                .accessibilityLabel("更多功能")
             }
         }
         .padding(.leading, 22)
@@ -272,14 +251,7 @@ private struct HomeTaskSheet: View {
                     .kerning(1)
                     .lineSpacing(titleSize * 0.14)
                     .fixedSize(horizontal: false, vertical: true)
-                Spacer().frame(height: 6)
-                Text(subtitle)
-                    .font(LvFont.sans(11))
-                    .kerning(0.3)
-                    .foregroundColor(c.sheetSub)
-                    .lineSpacing(4)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer().frame(height: 16)
+                Spacer().frame(height: 18)
                 LvProgressBar(
                     fraction: barFraction, height: 4,
                     track: c.sheetProgressTrack, start: c.sheetProgressStart, end: c.sheetProgressEnd
@@ -367,21 +339,16 @@ private struct DashedDivider: View {
     }
 }
 
-// MARK: - 底部三字导航（紧凑屏）
+// MARK: - 底部导航（紧凑屏）：首页 + 统一入口
 
 private struct HomeFooter: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        HStack {
-            FootEntry(char: "诵", label: "首页", selected: true, action: {})
-            Spacer()
-            FootEntry(char: "目", label: "菜单", selected: false, action: { model.openMenu() })
-            Spacer()
-            FootEntry(char: "录", label: "统计", selected: false, action: { model.go(.stats) })
+        HStack(spacing: 28) {
+            FootEntry(symbol: "book.fill", label: "背诵", selected: true, action: {})
+            FootEntry(symbol: "square.grid.2x2.fill", label: "更多", selected: false, action: { model.openMenu() })
         }
-        .padding(.leading, 40)
-        .padding(.trailing, 40)
         .padding(.top, 6)
         .padding(.bottom, 14)
     }
@@ -389,7 +356,7 @@ private struct HomeFooter: View {
 
 private struct FootEntry: View {
     @Environment(\.lvColors) private var c
-    let char: String
+    let symbol: String
     let label: String
     let selected: Bool
     let action: () -> Void
@@ -397,27 +364,66 @@ private struct FootEntry: View {
     var body: some View {
         Button(action: action) {
             VStack(spacing: 4) {
-                Text(char)
-                    .font(LvFont.serif(15, .bold))
+                Image(systemName: symbol)
+                    .font(.system(size: 15, weight: .semibold))
                     .foregroundColor(selected ? c.footOnCharInk : c.footCharInk)
-                    .frame(width: 30, height: 30)
+                    .frame(width: 38, height: 30)
                     .background(selected ? c.footOnCharBg : c.footCharBg)
-                    .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 5, style: .continuous)
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
                             .strokeBorder(selected ? c.footOnCharBorder : c.footCharBorder, lineWidth: 1)
                     )
-                    .rotationEffect(.degrees(selected ? -2 : 0))
                 Text(label)
-                    .font(LvFont.sans(8.5, selected ? .bold : .regular))
+                    .font(LvFont.sans(9, selected ? .bold : .regular))
                     .kerning(1)
                     .foregroundColor(selected ? c.footOnLabel : c.footLabel)
             }
-            .padding(.horizontal, 14)
+            .padding(.horizontal, 18)
             .padding(.vertical, 4)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
+    }
+}
+
+// MARK: - 首页小统计胶囊（图标 + 数值 + 标签）
+
+private struct HomeStatPill: View {
+    @Environment(\.lvColors) private var c
+    let symbol: String
+    let value: String
+    let label: String
+
+    var body: some View {
+        HStack(spacing: 7) {
+            Image(systemName: symbol)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundColor(c.primary)
+                .frame(width: 24, height: 24)
+                .background(c.primary.opacity(0.12))
+                .clipShape(Circle())
+            VStack(alignment: .leading, spacing: 0) {
+                Text(value)
+                    .font(LvFont.serif(13, .bold))
+                    .foregroundColor(c.homeBrandInk)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Text(label)
+                    .font(LvFont.sans(8.5))
+                    .kerning(0.5)
+                    .foregroundColor(c.homeBrandSub)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity)
+        .background(c.themeToggleBg)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(c.themeToggleBorder, lineWidth: 1))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(label) \(value)")
     }
 }

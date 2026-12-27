@@ -92,11 +92,25 @@ struct StudyView: View {
     @ViewBuilder
     private func bottomActions(_ s: StudySession) -> some View {
         if !s.revealed {
-            LvButton(
-                text: "看释义",
-                height: 50, corner: 14, fontSize: 13.5,
-                action: { model.revealCard() }
-            )
+            Button(action: { model.revealCard() }) {
+                HStack(spacing: 8) {
+                    Image(systemName: "eye.fill")
+                        .font(.system(size: 13, weight: .bold))
+                    Text("看释义")
+                        .font(LvFont.sans(13.5, .bold))
+                        .kerning(1.4)
+                }
+                .foregroundColor(c.onPrimary)
+                .frame(maxWidth: .infinity)
+                .frame(height: 50)
+                .background(
+                    LinearGradient(colors: [c.primaryGradStart, c.primaryGradEnd], startPoint: .leading, endPoint: .trailing)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("看释义")
         } else {
             HStack(spacing: 8) {
                 ForEach(Grade.allCases, id: \.self) { grade in
@@ -120,8 +134,11 @@ private struct FlashCard: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
         VStack(alignment: .leading, spacing: 0) {
-            // 顶行：考点标签 + 序号
+            // 顶行：科目色点 + 考点标签；右上角序号
             HStack(spacing: 8) {
+                Circle()
+                    .fill(subjectColor(card.subjectCode, c))
+                    .frame(width: 8, height: 8)
                 Text(card.pointTag)
                     .font(LvFont.sans(10.5))
                     .kerning(0.2)
@@ -153,12 +170,16 @@ private struct FlashCard: View {
                     Spacer(minLength: 0)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                Text("轻点卡片看释义")
-                    .font(LvFont.sans(11))
-                    .foregroundColor(c.flashHint)
-                    .frame(maxWidth: .infinity)
-                    .multilineTextAlignment(.center)
-                    .padding(.bottom, 4)
+                HStack(spacing: 5) {
+                    Image(systemName: "hand.tap.fill")
+                        .font(.system(size: 11))
+                    Text("轻点看释义")
+                        .font(LvFont.sans(11))
+                        .kerning(0.6)
+                }
+                .foregroundColor(c.flashHint)
+                .frame(maxWidth: .infinity)
+                .padding(.bottom, 4)
             } else {
                 // 反面：提示词 + 分隔线 + 释义（关键词强调）
                 VStack(alignment: .leading, spacing: 0) {
@@ -223,19 +244,22 @@ private struct RateKey: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 2) {
-                Text(grade.symbol)
-                    .font(LvFont.sans(15, .bold))
+            VStack(spacing: 4) {
+                Image(systemName: grade.iconName)
+                    .font(.system(size: 13, weight: .bold))
                     .foregroundColor(gradeColor(grade, c))
+                    .frame(width: 28, height: 28)
+                    .background(gradeColor(grade, c).opacity(0.14))
+                    .clipShape(Circle())
                 Text(grade.label)
-                    .font(LvFont.sans(10.5))
+                    .font(LvFont.sans(10.5, .medium))
                     .foregroundColor(c.rateLabel)
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 56)
+            .frame(height: 60)
             .background(c.rateBg)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(c.rateBorder, lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(c.rateBorder, lineWidth: 1))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -281,7 +305,7 @@ private struct DoneContent: View {
                         }
                     }
                     Spacer().frame(height: 12)
-                    Text("\(session.deck.count) 张卡片 · 四级加权 × 用时系数 · 约 \(session.estimatedMinutes) 分钟")
+                    Text("\(session.deck.count) 张 · 约 \(session.estimatedMinutes) 分钟")
                         .font(LvFont.sans(10.5))
                         .kerning(0.2)
                         .foregroundColor(c.muted)
@@ -296,8 +320,8 @@ private struct DoneContent: View {
                     Spacer().frame(height: 14)
                     Text(
                         wrong > 0
-                            ? "△ \(fuzzy) 条、★ \(forgot) 条已收入错点本，下一轮优先重背；✓ / ◎ 的条目 3 天后再抽一次。"
-                            : "全部 ✓ 以上，这一组可以放一放；去框架里挑下一个专题接着走。"
+                            ? "△ \(fuzzy) · ★ \(forgot) 已进错点本，下一轮优先重背"
+                            : "全部 ✓ 以上，去知识框架挑下一个专题"
                     )
                     .font(LvFont.sans(11))
                     .foregroundColor(c.muted)
@@ -355,6 +379,16 @@ private struct DoneStat: View {
 }
 
 private extension Grade {
+    /// 评分键图标（用图形代替 ★ / △ / ✓ / ◎ 文字符号）
+    var iconName: String {
+        switch self {
+        case .forgot: return "xmark"
+        case .fuzzy: return "questionmark"
+        case .know: return "checkmark"
+        case .precise: return "sparkles"
+        }
+    }
+
     /// 无障碍读法（★ / △ / ✓ / ◎ 的符号对读屏不友好）
     var iconAccessibility: String {
         switch self {
