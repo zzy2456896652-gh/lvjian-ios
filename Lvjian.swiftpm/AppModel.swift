@@ -865,7 +865,7 @@ final class AppModel: ObservableObject {
         }
         var bgTask: UIBackgroundTaskIdentifier = .invalid
         if !manual && UIApplication.shared.applicationState != .active {
-            bgTask = UIApplication.shared.beginBackgroundTask(withName: "lvjian-auto-sync") {}
+            bgTask = UIApplication.shared.beginBackgroundTask(withName: "lvjian-auto-sync", expirationHandler: nil)
         }
         defer {
             if bgTask != .invalid { UIApplication.shared.endBackgroundTask(bgTask) }
