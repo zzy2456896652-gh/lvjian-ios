@@ -32,7 +32,7 @@ struct TodayView: View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 0) {
                 if model.zeroUi {
-                    ZenHead(title: "今日计划", sub: todayHeadSub, onMenu: { model.openMenu() })
+                    ZenHead(title: "今日计划", sub: todayHeadSub, onBack: { model.goHome() }, onMenu: { model.openMenu() })
                 } else {
                     SubNav(onHome: { model.goHome() }, onMenu: { model.openMenu() })
                 }

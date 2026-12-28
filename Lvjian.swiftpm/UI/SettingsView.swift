@@ -9,7 +9,7 @@ struct SettingsView: View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 0) {
                 if model.zeroUi {
-                    ZenHead(title: "设置", sub: "主题、计划、零界面与百度网盘同步", onMenu: { model.openMenu() })
+                    ZenHead(title: "设置", sub: "主题、计划、零界面与百度网盘同步", onBack: { model.goHome() }, onMenu: { model.openMenu() })
                 } else {
                     SubNav(onHome: { model.goHome() }, onMenu: { model.openMenu() })
                     PageHead(title: "设置", subtitle: "主题模式、每组张数、28 天计划与百度网盘同步")

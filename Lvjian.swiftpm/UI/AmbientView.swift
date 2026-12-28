@@ -809,7 +809,14 @@ struct AmbientHub: View {
                     }
                     .buttonStyle(.plain)
                     Spacer(minLength: 8)
-                    Button(action: { model.closeMenu() }) {
+                    // 回到背诵：真正跳回背诵页（子页先回首页，零界面下自动进卡；在首页则直接开始/继续）
+                    Button(action: {
+                        if model.screen == .home {
+                            model.startOrResumeStudy()
+                        } else {
+                            model.goHome()
+                        }
+                    }) {
                         Text("回到背诵")
                             .font(LvFont.sans(12, .bold))
                             .kerning(1.2)

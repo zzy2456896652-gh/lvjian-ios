@@ -75,11 +75,12 @@ struct SubNav: View {
     }
 }
 
-/// 零界面模式下子页的极简头部：只有页名与「光幕」入口，不再出现「回到首页」。
+/// 零界面模式下子页的极简头部：页名 + 「回到背诵」/「光幕」入口，不再出现「回到首页」。
 struct ZenHead: View {
     @Environment(\.lvColors) private var c
     let title: String
     var sub: String? = nil
+    let onBack: () -> Void
     let onMenu: () -> Void
 
     var body: some View {
@@ -100,12 +101,22 @@ struct ZenHead: View {
                     }
                 }
                 Spacer(minLength: 8)
+                Button(action: onBack) {
+                    Text("回到背诵")
+                        .font(LvFont.sans(10, .bold))
+                        .kerning(1.0)
+                        .foregroundColor(c.primary)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 8)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
                 Button(action: onMenu) {
                     Text("光幕")
                         .font(LvFont.sans(10))
                         .kerning(1.2)
                         .foregroundColor(c.muted.opacity(0.8))
-                        .padding(.horizontal, 10)
+                        .padding(.horizontal, 8)
                         .padding(.vertical, 8)
                         .contentShape(Rectangle())
                 }

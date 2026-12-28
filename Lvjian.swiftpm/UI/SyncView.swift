@@ -13,7 +13,7 @@ struct SyncView: View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 0) {
                 if model.zeroUi {
-                    ZenHead(title: "百度网盘同步", sub: "两台设备连接同一百度账号，进度合并，不覆盖", onMenu: { model.openMenu() })
+                    ZenHead(title: "百度网盘同步", sub: "两台设备连接同一百度账号，进度合并，不覆盖", onBack: { model.goHome() }, onMenu: { model.openMenu() })
                 } else {
                     SubNav(onHome: { model.goHome() }, onMenu: { model.openMenu() })
                 }

@@ -14,7 +14,7 @@ struct StatsView: View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 0) {
                 if model.zeroUi {
-                    ZenHead(title: "学习统计", sub: "第 \(derived.effectiveDay) 天 · 已连续打卡 \(derived.streak) 天", onMenu: { model.openMenu() })
+                    ZenHead(title: "学习统计", sub: "第 \(derived.effectiveDay) 天 · 已连续打卡 \(derived.streak) 天", onBack: { model.goHome() }, onMenu: { model.openMenu() })
                 } else {
                     SubNav(onHome: { model.goHome() }, onMenu: { model.openMenu() })
                 }

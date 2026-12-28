@@ -19,7 +19,7 @@ struct MistakesView: View {
         VStack(spacing: 0) {
             VStack(spacing: 0) {
                 if model.zeroUi {
-                    ZenHead(title: "错点本", sub: "★ 忘了、△ 模糊的条目会自动进来 · \(list.count) 条待清", onMenu: { model.openMenu() })
+                    ZenHead(title: "错点本", sub: "★ 忘了、△ 模糊的条目会自动进来 · \(list.count) 条待清", onBack: { model.goHome() }, onMenu: { model.openMenu() })
                 } else {
                     SubNav(onHome: { model.goHome() }, onMenu: { model.openMenu() })
                 }
