@@ -122,7 +122,8 @@ struct ZenHead: View {
 struct PageHead: View {
     @Environment(\.lvColors) private var c
     let title: String
-    let subtitle: String    var chip: String? = nil
+    let subtitle: String
+    var chip: String? = nil
 
     var body: some View {
         HStack(alignment: .top) {

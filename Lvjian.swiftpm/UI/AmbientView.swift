@@ -233,7 +233,7 @@ struct AmbientStudyScreen: View {
                 Path(rect),
                 with: .linearGradient(
                     Gradient(colors: [c.homeGradTop, c.homeGradMid, c.homeGradBottom]),
-                    startPoint: UnitPoint(x: 0, y: 0), endPoint: UnitPoint(x: 0, y: 1)
+                    startPoint: CGPoint(x: 0, y: 0), endPoint: CGPoint(x: 0, y: sz.height)
                 )
             )
             let tint = card.map { ambientSubjectTint($0.subjectCode, c) } ?? c.primary
@@ -262,7 +262,7 @@ struct AmbientStudyScreen: View {
                     Path(CGRect(x: 0, y: y0, width: sz.width, height: sz.height - y0)),
                     with: .linearGradient(
                         Gradient(colors: [.clear, gc.opacity(0.16)]),
-                        startPoint: UnitPoint(x: 0, y: 0.56), endPoint: UnitPoint(x: 0, y: 1)
+                        startPoint: CGPoint(x: 0, y: y0), endPoint: CGPoint(x: 0, y: sz.height)
                     )
                 )
             }
@@ -699,7 +699,7 @@ struct AmbientRestScreen: View {
                     Path(CGRect(origin: .zero, size: sz)),
                     with: .linearGradient(
                         Gradient(colors: [c.homeGradTop, c.homeGradMid, c.homeGradBottom]),
-                        startPoint: UnitPoint(x: 0, y: 0), endPoint: UnitPoint(x: 0, y: 1)
+                        startPoint: CGPoint(x: 0, y: 0), endPoint: CGPoint(x: 0, y: sz.height)
                     )
                 )
                 let center = CGPoint(x: sz.width * 0.82, y: sz.height * 0.16)
