@@ -35,6 +35,8 @@ final class Settings {
         static let baiduUserName = "baiduUserName"
         static let baiduLastSync = "baiduLastSync"
         static let baiduAutoSync = "baiduAutoSync"
+        static let zeroUi = "zeroUi"
+        static let ttsEnabled = "ttsEnabled"
     }
 
     /// 首次安装默认白天；手动切换后锁定并持久化。
@@ -99,6 +101,21 @@ final class Settings {
             return d.bool(forKey: Keys.baiduAutoSync)
         }
         set { d.set(newValue, forKey: Keys.baiduAutoSync) }
+    }
+
+    /// 零界面模式（默认开启）：打开即入背卡、只有内容没有按钮；关闭回到经典界面。
+    var zeroUi: Bool {
+        get {
+            if d.object(forKey: Keys.zeroUi) == nil { return true }
+            return d.bool(forKey: Keys.zeroUi)
+        }
+        set { d.set(newValue, forKey: Keys.zeroUi) }
+    }
+
+    /// 耳语朗读（默认关闭）：零界面下自动朗读题目与释义。
+    var ttsEnabled: Bool {
+        get { d.bool(forKey: Keys.ttsEnabled) }
+        set { d.set(newValue, forKey: Keys.ttsEnabled) }
     }
 
     func clearBaiduAuth() {

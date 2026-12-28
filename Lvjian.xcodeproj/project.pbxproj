@@ -39,6 +39,7 @@
 		BB000000000000000000001E /* Secrets.plist in Resources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001E /* Secrets.plist */; };
 		BB000000000000000000001F /* ResourceBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001F /* ResourceBundle.swift */; };
 		BB0000000000000000000020 /* AdaptivePlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000020 /* AdaptivePlan.swift */; };
+		BB0000000000000000000021 /* AmbientView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000021 /* AmbientView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -75,6 +76,7 @@
 		AA000000000000000000001E /* Secrets.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Secrets.plist; sourceTree = "<group>"; };
 		AA000000000000000000001F /* ResourceBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResourceBundle.swift; sourceTree = "<group>"; };
 		AA0000000000000000000020 /* AdaptivePlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptivePlan.swift; sourceTree = "<group>"; };
+		AA0000000000000000000021 /* AmbientView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmbientView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -168,6 +170,7 @@
 				AA0000000000000000000017 /* StatsView.swift */,
 				AA0000000000000000000018 /* SettingsView.swift */,
 				AA0000000000000000000019 /* SyncView.swift */,
+				AA0000000000000000000021 /* AmbientView.swift */,
 				AA000000000000000000001A /* MenuSheetView.swift */,
 			);
 			path = UI;
@@ -283,6 +286,7 @@
 				BB0000000000000000000017 /* StatsView.swift in Sources */,
 				BB0000000000000000000018 /* SettingsView.swift in Sources */,
 				BB0000000000000000000019 /* SyncView.swift in Sources */,
+				BB0000000000000000000021 /* AmbientView.swift in Sources */,
 				BB000000000000000000001A /* MenuSheetView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -384,7 +388,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 7;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "律笺";
@@ -398,7 +402,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.3.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.lvjian.fabei.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -412,7 +416,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 7;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "律笺";
@@ -426,7 +430,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.3.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.lvjian.fabei.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

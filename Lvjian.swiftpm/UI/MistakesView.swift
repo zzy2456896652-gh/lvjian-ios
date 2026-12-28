@@ -18,7 +18,11 @@ struct MistakesView: View {
 
         VStack(spacing: 0) {
             VStack(spacing: 0) {
-                SubNav(onHome: { model.goHome() }, onMenu: { model.openMenu() })
+                if model.zeroUi {
+                    ZenHead(title: "错点本", sub: "★ 忘了、△ 模糊的条目会自动进来 · \(list.count) 条待清", onMenu: { model.openMenu() })
+                } else {
+                    SubNav(onHome: { model.goHome() }, onMenu: { model.openMenu() })
+                }
                 PageHead(title: "错点本", subtitle: "★ 忘了、△ 模糊的条目会自动进来", chip: "\(list.count) 条待清")
                 HStack(spacing: 8) {
                     FilterChip(label: "全部", count: list.count, selected: filter == "all") { filter = "all" }

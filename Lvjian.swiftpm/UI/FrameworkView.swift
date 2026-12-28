@@ -61,7 +61,11 @@ struct FrameworkView: View {
 
     @ViewBuilder
     private func header(subjects: [SubjectFrameworkView], subject: SubjectFrameworkView?) -> some View {
-        SubNav(onHome: { model.goHome() }, onMenu: { model.openMenu() })
+        if model.zeroUi {
+            ZenHead(title: "知识框架", sub: "先记骨架，再填细节 · 遮住小字按专题复述", onMenu: { model.openMenu() })
+        } else {
+            SubNav(onHome: { model.goHome() }, onMenu: { model.openMenu() })
+        }
 
         PageHead(
             title: "知识框架",

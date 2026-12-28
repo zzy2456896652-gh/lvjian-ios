@@ -144,6 +144,10 @@ final class AppModel: ObservableObject {
     @Published var syncUi = SyncUiState()
     /// 自动同步开关（连接百度网盘后生效）：打开 App 自动拉取，学习后自动上传。
     @Published var autoSync = true
+    /// 零界面模式（默认开）：打开即入背卡，只有内容与藏起来的手势。
+    @Published var zeroUi = true
+    /// 耳语朗读（零界面下自动读题与释义，可熄屏听背）。
+    @Published var ttsEnabled = false
     @Published var toast: ToastItem?
 
     // ---------- 本地存储（内部可见，供同步扩展读写） ----------
@@ -169,6 +173,11 @@ final class AppModel: ObservableObject {
     private var autoSyncTask: Task<Void, Never>?
     private var lastAutoSyncAtMs: Int = 0
     private var pendingPush = false
+    /// 零界面自动进入时，等首次交互再开始计时（打开后没碰就不计时）。
+    private var pendingArm = false
+    /// 无操作超时看门狗任务：到点暂停本卡计时，任意交互恢复。
+    private var idleTask: Task<Void, Never>?
+    private var idlePaused = false
 
     // 卡片计时（进入可见状态开始、评分结束、退后台/离屏暂停）
     private var cardShownAt: Int = 0
@@ -218,6 +227,8 @@ final class AppModel: ObservableObject {
         syncUi.userName = s.userName
         syncUi.lastSyncMs = s.lastSyncMs
         autoSync = settings.baiduAutoSync
+        zeroUi = settings.zeroUi
+        ttsEnabled = settings.ttsEnabled
 
         // 自适应计划初始化：新装从第 1 步开始；从旧版升级时按实际已学覆盖找到最早的未学范围
         let now = DateUtil.nowMs()
@@ -425,9 +436,69 @@ final class AppModel: ObservableObject {
     }
 
     func goHome() {
-        if screen == .study { stopCardTimer() }
-        if screen == .sync { cancelBaiduAuth(silent: true) }
+        let from = screen
+        if from == .study { stopCardTimer() }
+        if from == .sync { cancelBaiduAuth(silent: true) }
         screen = .home
+        menuOpen = false
+        // 零界面：从子页返回时直接回到背卡；从背卡返回则停在「暂歇」屏
+        if zeroUi && from != .home && from != .study {
+            enterZeroStudy(quiet: true)
+        }
+    }
+
+    /// 零界面：打开 App（数据就绪后）自动进入当前第一张卡；由界面层在启动时调用。
+    func autoEnterZeroStudyOnLaunch() {
+        if zeroUi && screen == .home && !menuOpen {
+            enterZeroStudy(quiet: true, armNow: false)
+        }
+    }
+
+    /// 零界面：完成一轮后轻点 —— 若有下一组/下一步则继续，否则回到「暂歇/今日已毕」屏。
+    func continueAfterDone() {
+        guard let cur = session, cur.done, let derived = derived else { return }
+        let pool = derived.todayPool
+        let deck = pool.isEmpty ? [] : MasteryCalculator.pickDeck(pool, derived.reviewStates, size: groupSize)
+        if deck.isEmpty {
+            screen = .home
+            menuOpen = false
+            return
+        }
+        let now = DateUtil.nowMs()
+        session = StudySession(deck: deck, startedAtMs: now)
+        startCardTimer(now)
+        screen = .study
+        menuOpen = false
+    }
+
+    /// 零界面内部：静默进入/恢复背卡，不弹提示。
+    private func enterZeroStudy(quiet: Bool, armNow: Bool = true) {
+        guard let derived = derived else { return }
+        if let cur = session, !cur.done {
+            if armNow { startCardTimer() } else { pendingArm = true }
+            screen = .study
+            menuOpen = false
+            return
+        }
+        let pool = derived.todayPool
+        if pool.isEmpty {
+            if !quiet {
+                if !derived.planStarted || derived.planDay == nil {
+                    showToast("28 天计划尚未开始")
+                } else if derived.planDay?.taskKind == .mistakesOnly {
+                    showToast("本步错点已清空，去知识框架挑下一章吧")
+                } else {
+                    showToast("本步已背完，明天见或去「学习统计」看看")
+                }
+            }
+            return
+        }
+        let deck = MasteryCalculator.pickDeck(pool, derived.reviewStates, size: groupSize)
+        if deck.isEmpty { return }
+        let now = DateUtil.nowMs()
+        session = StudySession(deck: deck, startedAtMs: now)
+        if armNow { startCardTimer(now) } else { pendingArm = true }
+        screen = .study
         menuOpen = false
     }
 
@@ -465,6 +536,16 @@ final class AppModel: ObservableObject {
     func setReduceMotion(_ value: Bool) {
         settings.reduceMotion = value
         reduceMotion = value
+    }
+
+    func setZeroUi(_ value: Bool) {
+        settings.zeroUi = value
+        zeroUi = value
+    }
+
+    func setTtsEnabled(_ value: Bool) {
+        settings.ttsEnabled = value
+        ttsEnabled = value
     }
 
     // ---------- 签到 / 计划 ----------
@@ -553,12 +634,50 @@ final class AppModel: ObservableObject {
         cardShownAt = now
         pausedAt = nil
         pausedAccum = 0
+        idlePaused = false
+        pendingArm = false
+        armIdleWatchdog()
     }
 
     private func stopCardTimer() {
         cardShownAt = 0
         pausedAt = nil
         pausedAccum = 0
+        idlePaused = false
+        pendingArm = false
+        idleTask?.cancel()
+        idleTask = nil
+    }
+
+    /// 交互后一段时间无操作 → 暂停本卡计时（挂机/走神的空档不计入时长）。
+    private func armIdleWatchdog() {
+        idleTask?.cancel()
+        if cardShownAt == 0 { return }
+        idleTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 45_000_000_000)
+            if Task.isCancelled { return }
+            guard let self = self else { return }
+            if self.cardShownAt != 0 && self.pausedAt == nil {
+                self.pausedAt = DateUtil.nowMs()
+                self.idlePaused = true
+            }
+        }
+    }
+
+    /// 任意用户交互：首次交互开始计时 / 挂机恢复计时，并重置无操作看门狗。
+    func onUserInteraction() {
+        let now = DateUtil.nowMs()
+        if pendingArm && cardShownAt == 0 {
+            pendingArm = false
+            startCardTimer(now)
+            return
+        }
+        if idlePaused, let p = pausedAt {
+            pausedAccum += max(now - p, 0)
+            pausedAt = nil
+            idlePaused = false
+        }
+        armIdleWatchdog()
     }
 
     private func elapsedNow(_ now: Int = DateUtil.nowMs()) -> Int {
@@ -569,6 +688,8 @@ final class AppModel: ObservableObject {
 
     /// App 退后台 / 锁屏：暂停本卡计时；还有没上传的改动就尽快推一次。
     func onAppBackground() {
+        idleTask?.cancel()
+        idleTask = nil
         if let s = session, !s.done, cardShownAt != 0, pausedAt == nil {
             pausedAt = DateUtil.nowMs()
         }
@@ -578,7 +699,7 @@ final class AppModel: ObservableObject {
     /// 回前台：继续计时并刷新本地日期 / 小时；并自动拉取一次云端进度。
     func onAppForeground() {
         refreshClock()
-        if let p = pausedAt {
+        if let p = pausedAt, !idlePaused {
             pausedAccum += max(DateUtil.nowMs() - p, 0)
             pausedAt = nil
         }
@@ -615,12 +736,14 @@ final class AppModel: ObservableObject {
     }
 
     func revealCard() {
+        onUserInteraction()
         guard var s = session, !s.done, !s.revealed else { return }
         s.revealed = true
         session = s
     }
 
     func rate(_ grade: Grade) {
+        onUserInteraction()
         guard let s = session, !s.done, s.revealed, !committing else { return }
         guard s.idx >= 0, s.idx < s.deck.count else { return }
         let card = s.deck[s.idx]
@@ -673,6 +796,7 @@ final class AppModel: ObservableObject {
     }
 
     func restartDeck() {
+        onUserInteraction()
         guard let s = session, !s.deck.isEmpty else { return }
         let now = DateUtil.nowMs()
         session = StudySession(deck: s.deck, startedAtMs: now)

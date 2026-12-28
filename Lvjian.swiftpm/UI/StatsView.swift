@@ -13,7 +13,11 @@ struct StatsView: View {
         let cal = derived.calendar
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 0) {
-                SubNav(onHome: { model.goHome() }, onMenu: { model.openMenu() })
+                if model.zeroUi {
+                    ZenHead(title: "学习统计", sub: "第 \(derived.effectiveDay) 天 · 已连续打卡 \(derived.streak) 天", onMenu: { model.openMenu() })
+                } else {
+                    SubNav(onHome: { model.goHome() }, onMenu: { model.openMenu() })
+                }
                 PageHead(
                     title: "学习统计",
                     subtitle: "第 \(derived.effectiveDay) 天 · 已连续打卡 \(derived.streak) 天",

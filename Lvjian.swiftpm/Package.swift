@@ -14,8 +14,8 @@ let package = Package(
         .iOSApplication(
             name: "律笺",
             targets: ["Lvjian"],
-            displayVersion: "1.2.0",
-            bundleVersion: "5",
+            displayVersion: "1.3.1",
+            bundleVersion: "7",
             appIcon: .placeholder(icon: .pencil),
             accentColor: .presetColor(.red),
             supportedDeviceFamilies: [

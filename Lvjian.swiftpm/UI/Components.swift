@@ -75,11 +75,54 @@ struct SubNav: View {
     }
 }
 
+/// 零界面模式下子页的极简头部：只有页名与「光幕」入口，不再出现「回到首页」。
+struct ZenHead: View {
+    @Environment(\.lvColors) private var c
+    let title: String
+    var sub: String? = nil
+    let onMenu: () -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title)
+                        .font(LvFont.serif(13.5, .bold))
+                        .kerning(2.4)
+                        .foregroundColor(c.ink)
+                    if let sub = sub {
+                        Text(sub)
+                            .font(LvFont.sans(9.5))
+                            .kerning(0.5)
+                            .foregroundColor(c.muted.opacity(0.85))
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                    }
+                }
+                Spacer(minLength: 8)
+                Button(action: onMenu) {
+                    Text("光幕")
+                        .font(LvFont.sans(10))
+                        .kerning(1.2)
+                        .foregroundColor(c.muted.opacity(0.8))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 8)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            Spacer().frame(height: 10)
+            Rectangle().fill(c.line.opacity(0.55)).frame(height: 0.8)
+            Spacer().frame(height: 12)
+        }
+        .padding(.top, 14)
+    }
+}
+
 struct PageHead: View {
     @Environment(\.lvColors) private var c
     let title: String
-    let subtitle: String
-    var chip: String? = nil
+    let subtitle: String    var chip: String? = nil
 
     var body: some View {
         HStack(alignment: .top) {

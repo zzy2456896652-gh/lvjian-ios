@@ -7,6 +7,7 @@ struct AppShell: View {
     var body: some View {
         let night = model.themeMode.isNightAt(hour: model.hour)
         let colors = night ? LvColors.night : LvColors.day
+        let zeroReady = model.derived != nil && !model.loading && model.loadError == nil
         RootView()
             .environment(\.lvColors, colors)
             .preferredColorScheme(night ? .dark : .light)
@@ -15,6 +16,12 @@ struct AppShell: View {
                     model.onAppForeground()
                 } else {
                     model.onAppBackground()
+                }
+            }
+            .task(id: "\(model.zeroUi)-\(zeroReady)") {
+                // 零界面：数据就绪后自动进入当前第一张卡（没有首页与开始按钮）
+                if zeroReady && model.zeroUi {
+                    model.autoEnterZeroStudyOnLaunch()
                 }
             }
     }
@@ -36,7 +43,13 @@ struct RootView: View {
                 content(derived)
             }
             ToastView()
+            // 零界面：长按背卡唤出的「光幕」菜单（覆盖层，不走 sheet）
+            if model.menuOpen && model.zeroUi, let hubDerived = model.derived {
+                AmbientHub(derived: hubDerived)
+                    .zIndex(10)
+            }
         }
+        .animation(.easeInOut(duration: model.reduceMotion ? 0 : 0.18), value: model.menuOpen)
         .task {
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 20_000_000_000)
@@ -44,7 +57,7 @@ struct RootView: View {
                 await MainActor.run { model.refreshClock() }
             }
         }
-        .sheet(isPresented: Binding(get: { model.menuOpen }, set: { if !$0 { model.closeMenu() } })) {
+        .sheet(isPresented: Binding(get: { model.menuOpen && !model.zeroUi }, set: { if !$0 { model.closeMenu() } })) {
             MenuSheetView()
                 .environmentObject(model)
         }
@@ -53,9 +66,16 @@ struct RootView: View {
     @ViewBuilder
     private func content(_ derived: Derived) -> some View {
         if model.screen == .study {
-            StudyView(derived: derived)
-                .frame(maxWidth: hSize == .regular ? 680 : .infinity)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if model.zeroUi {
+                AmbientStudyScreen(derived: derived)
+            } else {
+                StudyView(derived: derived)
+                    .frame(maxWidth: hSize == .regular ? 680 : .infinity)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        } else if model.screen == .home && model.zeroUi {
+            // 零界面暂歇屏：整屏氛围，不套内容宽度约束
+            AmbientRestScreen(derived: derived)
         } else {
             // 首页直接就是背诵主界面；其他功能统一收进「更多」。iPad 不再常驻侧边栏。
             screenContent(derived, regular: hSize == .regular)

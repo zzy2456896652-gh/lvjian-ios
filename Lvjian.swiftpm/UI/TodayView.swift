@@ -10,11 +10,32 @@ struct TodayView: View {
         return false
     }
 
+    /// 零界面头部：第 N 天 / 28 · 本步进度
+    private var todayHeadSub: String {
+        let done = derived.todayDone
+        let total = derived.todayTaskTotal
+        let label: String
+        if derived.freeMode {
+            label = "今日 \(done)/\(total)"
+        } else if derived.planDay?.taskKind == .mistakesOnly {
+            label = "错点已清 \(done)/\(total)"
+        } else if derived.planDay?.taskKind == .cards && derived.planDay?.scopes.count == 1 && (derived.planDay?.scopes.first?.isAll ?? false) {
+            label = "自测 \(done)/\(total)"
+        } else {
+            label = "本步 \(done)/\(total)"
+        }
+        return "第 \(derived.effectiveDay) 天 / 28 · \(label)"
+    }
+
     var body: some View {
         let planDay = derived.planDay
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 0) {
-                SubNav(onHome: { model.goHome() }, onMenu: { model.openMenu() })
+                if model.zeroUi {
+                    ZenHead(title: "今日计划", sub: todayHeadSub)
+                } else {
+                    SubNav(onHome: { model.goHome() }, onMenu: { model.openMenu() })
+                }
 
                 // 顶栏：问候 + 连续天数（文字精简为图形化标签）
                 HStack(alignment: .center, spacing: 8) {

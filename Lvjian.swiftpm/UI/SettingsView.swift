@@ -8,14 +8,20 @@ struct SettingsView: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 0) {
-                SubNav(onHome: { model.goHome() }, onMenu: { model.openMenu() })
-                PageHead(title: "设置", subtitle: "主题模式、每组张数、28 天计划与百度网盘同步")
+                if model.zeroUi {
+                    ZenHead(title: "设置", sub: "主题、计划、零界面与百度网盘同步", onMenu: { model.openMenu() })
+                } else {
+                    SubNav(onHome: { model.goHome() }, onMenu: { model.openMenu() })
+                    PageHead(title: "设置", subtitle: "主题模式、每组张数、28 天计划与百度网盘同步")
+                }
 
                 themeCard
                 Spacer().frame(height: 12)
                 groupSizeCard
                 Spacer().frame(height: 12)
                 planCard
+                Spacer().frame(height: 12)
+                zeroCard
                 Spacer().frame(height: 12)
                 syncCard
                 Spacer().frame(height: 12)
@@ -227,6 +233,59 @@ struct SettingsView: View {
             return "已连接 · " + (name.isEmpty ? "百度账号" : name)
         }
         return "未连接"
+    }
+
+    // MARK: 零界面与耳语朗读
+
+    private var zeroCard: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("零界面模式")
+                        .font(LvFont.serif(13.5, .bold))
+                        .foregroundColor(c.inkStrong)
+                    Text("打开 App 直接进入背卡，屏幕只留题目与释义：轻点翻面；翻面后轻点 = 会了，按住左右滑动 = 精准 / 模糊 / 忘了；长按任意处唤出光幕菜单。关闭则回到经典首页与按键评分。")
+                        .font(LvFont.sans(10.5))
+                        .foregroundColor(c.muted)
+                        .lineSpacing(5)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Toggle("", isOn: Binding(
+                    get: { model.zeroUi },
+                    set: { model.setZeroUi($0) }
+                ))
+                .labelsHidden()
+                .tint(c.primary)
+                .accessibilityLabel("零界面模式")
+            }
+            Spacer().frame(height: 12)
+            Rectangle().fill(c.line.opacity(0.6)).frame(height: 1)
+            Spacer().frame(height: 12)
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("耳语朗读")
+                        .font(LvFont.serif(13.5, .bold))
+                        .foregroundColor(c.inkStrong)
+                    Text("零界面下自动朗读题目与释义，可熄屏听背；使用系统自带中文语音引擎，不额外联网。")
+                        .font(LvFont.sans(10.5))
+                        .foregroundColor(c.muted)
+                        .lineSpacing(5)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Toggle("", isOn: Binding(
+                    get: { model.ttsEnabled },
+                    set: { model.setTtsEnabled($0) }
+                ))
+                .labelsHidden()
+                .tint(c.primary)
+                .accessibilityLabel("耳语朗读")
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .lvCard(c, radius: 18, fill: c.card, border: c.line)
     }
 
     // MARK: 减少动画

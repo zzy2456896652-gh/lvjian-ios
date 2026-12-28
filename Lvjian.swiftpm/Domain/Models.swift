@@ -1,10 +1,10 @@
 import Foundation
 
 enum AppInfo {
-    static let versionName = "1.2.0"
-    static let appVersion = "1.2.0-ios"
+    static let versionName = "1.3.1"
+    static let appVersion = "1.3.1-ios"
     /// 与安卓 versionCode 对齐
-    static let buildNumber = "5"
+    static let buildNumber = "7"
 }
 
 // MARK: - 四级自评（顺序即评分键从左到右的顺序）

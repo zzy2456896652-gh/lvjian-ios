@@ -12,7 +12,11 @@ struct SyncView: View {
         let sync = model.syncUi
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 0) {
-                SubNav(onHome: { model.goHome() }, onMenu: { model.openMenu() })
+                if model.zeroUi {
+                    ZenHead(title: "百度网盘同步", sub: "两台设备连接同一百度账号，进度合并，不覆盖", onMenu: { model.openMenu() })
+                } else {
+                    SubNav(onHome: { model.goHome() }, onMenu: { model.openMenu() })
+                }
                 PageHead(title: "百度网盘同步", subtitle: "两台设备连接同一百度账号，进度合并，不覆盖")
 
                 // 本机进度概览
